@@ -1,0 +1,50 @@
+# PlatformIO build artifacts, libraries, and environment state
+.pio/
+.pioenvs/
+.piolibdeps/
+.cache/
+
+# VS Code & C/C++ IntelliSense
+.vscode/.browse.vc.db*
+.vscode/ipch/
+.vscode/c_cpp_properties.json
+.vscode/settings.json
+.vscode/launch.json
+
+# Other IDEs & editors
+.idea/
+.ccls-cache/
+*.code-workspace
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Compiled binaries, firmware, and object files
+*.o
+*.obj
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+
+# Logs, temporary files, and OS metadata
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets / Wi-Fi / API keys (keep a template like secrets_example.h in repo)
+include/secrets.h
+src/secrets.h
+secrets.h
