@@ -2,8 +2,8 @@
 #include <Wire.h>
 #include <U8g2lib.h>
 #include "Screen.h"
-#include "Level_1.h"
-#include "Level_2.h"
+#include "T-RexRun.h"
+#include "BlackJack.h"
 #include "LoadingScreen.h"
 
 namespace
@@ -37,18 +37,18 @@ namespace
         }
 
         // Selecting Levels
-        if (input.justPressed[0][1]) // Confirm
+        if (input.justPressed[0][1]) // Right/Confirm
         {
             needsRedraw = true;
             if (menuIndex == 0)
             {
                 ResetLevel1();
-                return ScreenState::LEVEL_1;
+                return ScreenState::TREXRUN;
             }
             if (menuIndex == 1)
             {
                 ResetLevel2();
-                return ScreenState::LEVEL_2;
+                return ScreenState::BLACKJACK;
             }
         }
 
@@ -60,7 +60,7 @@ namespace
         u8g2.setFont(u8g2_font_ncenB08_tr);// Title font
         u8g2.drawStr(0, 14, "GAME SELECTION");
 
-        const char* items[MENU_COUNT] = {"T-Rex run", "Level 2"};
+        const char* items[MENU_COUNT] = {"T-Rex run", "Blackjack"};
 
         u8g2.setFont(u8g2_font_ncenR08_tr); // Levels font
 
@@ -90,11 +90,11 @@ ScreenState UpdateScreen(ScreenState current, const InputFrame& input, bool& nee
     {
         return UpdateMenu(input, needsRedraw);
     }
-    if (current == ScreenState::LEVEL_1)
+    if (current == ScreenState::TREXRUN)
     {
         return UpdateLevel1(input, needsRedraw);
     }
-    if (current == ScreenState::LEVEL_2)
+    if (current == ScreenState::BLACKJACK)
     {
         return UpdateLevel2(input, needsRedraw);
     }
@@ -115,11 +115,11 @@ void DrawScreen(ScreenState current, const InputFrame& input)
     {
         DrawMenu();
     }
-    else if (current == ScreenState::LEVEL_1)
+    else if (current == ScreenState::TREXRUN)
     {
         DrawLevel1(u8g2, input);
     }
-    else if (current == ScreenState::LEVEL_2)
+    else if (current == ScreenState::BLACKJACK)
     {
         DrawLevel2(u8g2, input);
     }

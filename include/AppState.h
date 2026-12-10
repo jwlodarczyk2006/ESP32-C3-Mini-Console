@@ -8,8 +8,8 @@ enum class ScreenState
 {
     LOADING,
     MENU,
-    LEVEL_1,
-    LEVEL_2,
+    TREXRUN,
+    BLACKJACK,
 };
 
 struct InputFrame
