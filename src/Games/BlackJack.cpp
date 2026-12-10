@@ -17,6 +17,7 @@ namespace
     unsigned long phaseStart = 0;
     int dealStep = 0;
     bool resultShown = false;
+    bool playerBlackjack = false;
 
     int playerCardsSum = 0;
     Hand playerHand;
@@ -42,7 +43,11 @@ namespace
     {
         dealerShown = croupierHand.count;
 
-        if (playerCardsSum > 21)
+        if (playerBlackjack) // player has 21, automatic win
+        {
+            outcome = Outcome::PLAYER_WIN;
+        }
+        else if (playerCardsSum > 21)
         {
             outcome = Outcome::DEALER_WIN;
         }
@@ -66,6 +71,8 @@ namespace
 
 void ResetLevel2()
 {
+    randomSeed(micros() ^ esp_random());
+
     ResetDeck(deck);
     ClearHand(playerHand);
     ClearHand(croupierHand);
@@ -74,6 +81,7 @@ void ResetLevel2()
     croupierCardsSum = 0;
     dealerShown = 0;
     resultShown = false;
+    playerBlackjack = false;
 
     dealStep = 0;
     phase = Phase::DEALING;
@@ -107,7 +115,8 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
             {
                 if (playerCardsSum == 21) // player won with starting cards
                 {
-                    StartDealerTurn();
+                    playerBlackjack = true;
+                    FinishRound(); // skipping dealer turn
                 }
                 else
                 {
@@ -150,9 +159,14 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
             {
                 FinishRound(); // player lost, too many cards
             }
-            else if (playerCardsSum == 21 || playerHand.count >= MAX_HAND)
+            else if (playerCardsSum == 21)
             {
-                StartDealerTurn(); // player won or cant get more cards
+                playerBlackjack = true;
+                FinishRound(); // player won, dealer does not play
+            }
+            else if (playerHand.count >= MAX_HAND)
+            {
+                StartDealerTurn(); // player cant get more cards
             }
             else
             {
@@ -251,7 +265,7 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
     u8g2.clearBuffer();
     u8g2.setDrawColor(1);
 
-    const bool showCroupier = phase == Phase::DEALER_INTRO || phase == Phase::DEALER_TURN || (phase == Phase::RESULT && playerCardsSum <= 21); // checking if player can see dealer cards
+    const bool showCroupier = phase == Phase::DEALER_INTRO || phase == Phase::DEALER_TURN || (phase == Phase::RESULT && playerCardsSum <= 21 && !playerBlackjack); // checking if player can see dealer cards
     const bool cardsVisible = phase != Phase::DEALER_INTRO; // if card can be visible
 
     if (cardsVisible)
@@ -295,19 +309,19 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
 
     if (phase == Phase::PLAYER_TURN) // playtime instructions Right Draw Down Stop
     {
-        DrawArrowRight(u8g2, 0, 58);
-        u8g2.drawStr(9, 63, "Draw");
+        DrawArrowDown(u8g2, 0, 58);
+        u8g2.drawStr(9, 63, "Stop");
 
-        DrawArrowDown(u8g2, 48, 57);
-        u8g2.drawStr(57, 63, "Stop");
+        DrawArrowRight(u8g2, 48, 57);
+        u8g2.drawStr(57, 63, "Draw");
     }
     else if (phase == Phase::RESULT && resultShown) // After gameInstrustions
     {
-        DrawArrowRight(u8g2, 0, 58);
-        u8g2.drawStr(9, 63, "New");
+        DrawArrowLeft(u8g2, 0, 58);
+        u8g2.drawStr(9, 63, "Menu");
 
-        DrawArrowLeft(u8g2, 50, 58);
-        u8g2.drawStr(59, 63, "Menu");
+        DrawArrowRight(u8g2, 50, 58);
+        u8g2.drawStr(59, 63, "New");
     }
     else // player cant press anything, when 1) drawing cards, 2) dealer turn 3) waiting for game to end
     {
