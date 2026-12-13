@@ -309,7 +309,7 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
 
     if (phase == Phase::PLAYER_TURN) // playtime instructions Right Draw Down Stop
     {
-        DrawArrowDown(u8g2, 0, 58);
+        DrawArrowDown(u8g2, 0, 57);
         u8g2.drawStr(9, 63, "Stop");
 
         DrawArrowRight(u8g2, 48, 57);
@@ -317,10 +317,10 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
     }
     else if (phase == Phase::RESULT && resultShown) // After gameInstrustions
     {
-        DrawArrowLeft(u8g2, 0, 58);
+        DrawArrowLeft(u8g2, 0, 57);
         u8g2.drawStr(9, 63, "Menu");
 
-        DrawArrowRight(u8g2, 50, 58);
+        DrawArrowRight(u8g2, 50, 57);
         u8g2.drawStr(59, 63, "New");
     }
     else // player cant press anything, when 1) drawing cards, 2) dealer turn 3) waiting for game to end

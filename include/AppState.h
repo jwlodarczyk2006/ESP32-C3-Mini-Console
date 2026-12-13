@@ -10,6 +10,7 @@ enum class ScreenState
     MENU,
     TREXRUN,
     BLACKJACK,
+    POKER,
 };
 
 struct InputFrame

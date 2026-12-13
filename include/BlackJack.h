@@ -1,4 +1,3 @@
-// include/Level_2.h
 #pragma once
 #include <U8g2lib.h>
 #include "AppState.h"
