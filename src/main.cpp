@@ -3,7 +3,7 @@
 #include "KeypadInput.h"
 #include "Screen.h"
 #include "LoadingScreen.h"
-
+#include "Sounds.h"
 namespace
 {
     ScreenState activeScreen = ScreenState::LOADING;
@@ -12,6 +12,9 @@ namespace
 
 void setup()
 {
+    // Initialization of sound file
+    InitializeSounds();
+
     Serial.begin(115200);
     delay(1000);
 
@@ -25,6 +28,7 @@ void setup()
 
 void loop()
 {
+    UpdateSounds(); // Update playing sound
     UpdateKeypad(inputFrame);
 
     bool needsRedraw = false;

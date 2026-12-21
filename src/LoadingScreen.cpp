@@ -4,6 +4,7 @@
 #include <math.h>
 #include "LoadingScreen.h"
 #include "Screen.h"
+#include "Sounds.h"
 
 namespace
 {
@@ -121,6 +122,7 @@ namespace
 
 void FreeLoadingMemory() // Clearing particles heap
 {
+    StopSound();
     if (particles != nullptr)
     {
         free(particles);
@@ -139,6 +141,7 @@ void ResetLoadingScreen() // reseting loading screen for new use
     spawned = false;
     randomSeed(now);
     AllocateParticles();
+    //MainTheme(PRE_EXPLOSION_MS + EXPLOSION_DURATION_MS); // melody lasts as long as the whole loading screen
 }
 
 ScreenState UpdateLoadingScreen(const InputFrame& input, bool& needsRedraw)

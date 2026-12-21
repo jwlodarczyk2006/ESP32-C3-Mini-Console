@@ -7,9 +7,9 @@ namespace
     enum class Phase { DEALING, PLAYER_TURN, PLAYER_DRAWING, DEALER_INTRO, DEALER_TURN, RESULT }; // game phases
     enum class Outcome { PLAYER_WIN, DEALER_WIN, PUSH };
 
-    constexpr unsigned long DEAL_DELAY_MS = 1000;
-    constexpr unsigned long DRAW_DELAY_MS = 700;
-    constexpr unsigned long DEALER_INTRO_DELAY_MS = 1200;
+    constexpr unsigned long DEAL_DELAY_MS = 800;
+    constexpr unsigned long DRAW_DELAY_MS = 1200;
+    constexpr unsigned long DEALER_INTRO_DELAY_MS = 800;
     constexpr unsigned long RESULT_DELAY_MS = 1500;
 
     Phase phase = Phase::DEALING;
