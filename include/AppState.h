@@ -12,6 +12,7 @@ enum class ScreenState
     BLACKJACK,
     POKER,
     SNAKE,
+    TETRIS,
 };
 
 struct InputFrame

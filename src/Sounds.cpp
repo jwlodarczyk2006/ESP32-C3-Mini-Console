@@ -40,13 +40,23 @@ namespace
 
     const Note MOVE_SND[]      = { {N_A5, 35} };
     const Note SELECT_SND[]    = { {N_C5, 50}, {N_G5, 70} };
+
     const Note CARD_SND[]      = { {N_D5, 50}, {N_G5, 70} };
     const Note WIN_SND[]       = { {N_C5, 100}, {N_E5, 100}, {N_G5, 100}, {N_C6, 100}, {N_E6, 350} };
     const Note LOSE_SND[]      = { {N_A4, 150}, {N_GS4, 150}, {N_G4, 150}, {N_F4, 500} };
     const Note TIE_SND[]       = { {N_C5, 150}, {N_REST, 50}, {N_C5, 150} };
+
     const Note JUMP_SND[]      = { {N_C5, 50}, {N_G5, 70} };
+
     const Note MOVE_SNAKE_SND[]= { {N_C5, 50}, {N_G5, 70} };
     const Note EAT_SND[]       = { {N_C6, 35}, {N_E6, 55} };
+
+    const Note TETRIS_MOVE_SND[]      = { {N_G4, 25} };
+    const Note TETRIS_ROTATE_SND[]    = { {N_D5, 35}, {N_A5, 35} };
+    const Note TETRIS_LINE_SND[]      = { {N_E5, 70}, {N_G5, 70}, {N_C6, 140} };
+    const Note TETRIS_GAME_OVER_SND[] = { {N_E4, 150}, {N_DS4, 150}, {N_D5, 150}, {N_C4, 450} };
+
+
     const Note GAME_OVER_SND[] = { {N_A4, 150}, {N_GS4, 150}, {N_G4, 150}, {N_F4, 500} };
     
     // PLAYER STATE
@@ -214,11 +224,19 @@ void SetSoundVolume(int percent)
 void MainTheme(unsigned long durationMs)     { StartSequence(MAIN_THEME, durationMs); }
 void MoveSound(unsigned long durationMs)     { StartSequence(MOVE_SND, durationMs); }
 void SelectSound(unsigned long durationMs)   { StartSequence(SELECT_SND, durationMs); }
+
 void CardSound(unsigned long durationMs)     { StartSequence(CARD_SND, durationMs); }
 void WinSound(unsigned long durationMs)      { StartSequence(WIN_SND, durationMs); }
 void LoseSound(unsigned long durationMs)     { StartSequence(LOSE_SND, durationMs); }
 void TieSound(unsigned long durationMs)      { StartSequence(TIE_SND, durationMs); }
+
 void JumpSound(unsigned long durationMs)     { StartSequence(JUMP_SND, durationMs); }
+
 void MoveSnakeSound(unsigned long durationMs){ StartSequence(MOVE_SNAKE_SND, durationMs); }
 void EatSound(unsigned long durationMs)      { StartSequence(EAT_SND, durationMs); }
+
+void TetrisMoveSound(unsigned long durationMs)     { StartSequence(TETRIS_MOVE_SND, durationMs); }
+void TetrisRotateSound(unsigned long durationMs)   { StartSequence(TETRIS_ROTATE_SND, durationMs); }
+void TetrisLineSound(unsigned long durationMs)     { StartSequence(TETRIS_LINE_SND, durationMs); }
+
 void GameOverSound(unsigned long durationMs) { StartSequence(GAME_OVER_SND, durationMs); }
