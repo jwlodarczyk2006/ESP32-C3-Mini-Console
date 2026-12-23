@@ -11,6 +11,7 @@ enum class ScreenState
     TREXRUN,
     BLACKJACK,
     POKER,
+    SNAKE,
 };
 
 struct InputFrame

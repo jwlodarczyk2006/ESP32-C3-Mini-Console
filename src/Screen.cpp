@@ -5,7 +5,9 @@
 #include "T-RexRun.h"
 #include "BlackJack.h"
 #include "Poker.h"
+#include "Snake.h"
 #include "LoadingScreen.h"
+#include "Sounds.h"
 
 namespace
 {
@@ -15,7 +17,7 @@ namespace
     U8G2_SH1106_128X64_NONAME_F_HW_I2C u8g2(U8G2_R0, /* reset= */ U8X8_PIN_NONE);
 
     int menuIndex = 0;
-    constexpr int MENU_COUNT = 3;
+    constexpr int MENU_COUNT = 4;
 
     ScreenState UpdateMenu(const InputFrame& input, bool& needsRedraw)
     {
@@ -29,17 +31,21 @@ namespace
             {
                 menuIndex = menuIndex - 1;
             }
+            MoveSound(0);
             needsRedraw = true;
         }
         else if (input.justPressed[1][1]) // Down
         {
             menuIndex = (menuIndex + 1) % MENU_COUNT;
+            MoveSound(0);
             needsRedraw = true;
         }
 
         // Selecting Levels
         if (input.justPressed[0][1]) // Right/Confirm
         {
+            StopSound();
+            SelectSound(0);
             needsRedraw = true;
             if (menuIndex == 0)
             {
@@ -56,6 +62,11 @@ namespace
                 ResetLevel3();
                 return ScreenState::POKER;
             }
+            if (menuIndex == 3)
+            {
+                ResetSnake();
+                return ScreenState::SNAKE;
+            }
         }
 
         return ScreenState::MENU;
@@ -66,7 +77,7 @@ namespace
         u8g2.setFont(u8g2_font_ncenB08_tr);// Title font
         u8g2.drawStr(0, 14, "GAME SELECTION");
 
-        const char* items[MENU_COUNT] = {"T-Rex run", "Blackjack", "Poker"};
+        const char* items[MENU_COUNT] = {"T-Rex run", "Blackjack", "Poker", "Snake"};
 
         u8g2.setFont(u8g2_font_ncenR08_tr); // Levels font
 
@@ -107,6 +118,10 @@ ScreenState UpdateScreen(ScreenState current, const InputFrame& input, bool& nee
     {
         return UpdateLevel3(input, needsRedraw);
     }
+    if (current == ScreenState::SNAKE)
+    {
+        return UpdateSnake(input, needsRedraw);
+    }
 
     return UpdateMenu(input, needsRedraw);
 }
@@ -135,6 +150,10 @@ void DrawScreen(ScreenState current, const InputFrame& input)
     else if (current == ScreenState::POKER)
     {
         DrawLevel3(u8g2, input);
+    }
+    else if (current == ScreenState::SNAKE)
+    {
+        DrawSnake(u8g2, input);
     }
 
     u8g2.sendBuffer();

@@ -26,8 +26,8 @@ namespace
         uint16_t freq; // Hz, 0 = rest
         uint16_t ms;   // natural length
     };
-
-    // ---------------- Melodies ----------------
+    
+    // MELODIES
 
     const Note MAIN_THEME[] =
     {
@@ -39,15 +39,17 @@ namespace
     };
 
     const Note MOVE_SND[]      = { {N_A5, 35} };
-    const Note SELECT_SND[]    = { {N_E5, 60}, {N_B5, 100} };
-    const Note CARD_SND[]      = { {1800, 20}, {N_REST, 10}, {1200, 20} };
+    const Note SELECT_SND[]    = { {N_C5, 50}, {N_G5, 70} };
+    const Note CARD_SND[]      = { {N_D5, 50}, {N_G5, 70} };
     const Note WIN_SND[]       = { {N_C5, 100}, {N_E5, 100}, {N_G5, 100}, {N_C6, 100}, {N_E6, 350} };
-    const Note LOSE_SND[]      = { {N_G4, 180}, {N_F4, 180}, {N_DS4, 180}, {N_C4, 500} };
+    const Note LOSE_SND[]      = { {N_A4, 150}, {N_GS4, 150}, {N_G4, 150}, {N_F4, 500} };
     const Note TIE_SND[]       = { {N_C5, 150}, {N_REST, 50}, {N_C5, 150} };
     const Note JUMP_SND[]      = { {N_C5, 50}, {N_G5, 70} };
+    const Note MOVE_SNAKE_SND[]= { {N_C5, 50}, {N_G5, 70} };
+    const Note EAT_SND[]       = { {N_C6, 35}, {N_E6, 55} };
     const Note GAME_OVER_SND[] = { {N_A4, 150}, {N_GS4, 150}, {N_G4, 150}, {N_F4, 500} };
-
-    // ---------------- Player state ----------------
+    
+    // PLAYER STATE
 
     struct Sequence
     {
@@ -66,7 +68,7 @@ namespace
 
     Sequence seq = { nullptr, 0, 0, false, false, 0, 0, 0, 0, 0, 0 };
 
-    // ---------------- Buzzer driver ----------------
+    // BUZZER DRIVER
 
     uint32_t BuzzerDuty()
     {
@@ -97,7 +99,6 @@ namespace
         ledcWrite(BUZZER_PIN, BuzzerDuty());
     }
     
-    // ---------------- Sequence player ----------------
 
     unsigned long NoteEndTime(uint32_t naturalDone) // scaled end of a note, measured from startMs
     {
@@ -218,4 +219,6 @@ void WinSound(unsigned long durationMs)      { StartSequence(WIN_SND, durationMs
 void LoseSound(unsigned long durationMs)     { StartSequence(LOSE_SND, durationMs); }
 void TieSound(unsigned long durationMs)      { StartSequence(TIE_SND, durationMs); }
 void JumpSound(unsigned long durationMs)     { StartSequence(JUMP_SND, durationMs); }
+void MoveSnakeSound(unsigned long durationMs){ StartSequence(MOVE_SNAKE_SND, durationMs); }
+void EatSound(unsigned long durationMs)      { StartSequence(EAT_SND, durationMs); }
 void GameOverSound(unsigned long durationMs) { StartSequence(GAME_OVER_SND, durationMs); }

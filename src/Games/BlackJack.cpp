@@ -1,6 +1,7 @@
-// src/Level2Screen.cpp
 #include "BlackJack.h"
 #include "Cards.h"
+#include "Screen.h"
+#include "Sounds.h"
 
 namespace
 {
@@ -11,6 +12,8 @@ namespace
     constexpr unsigned long DRAW_DELAY_MS = 1200;
     constexpr unsigned long DEALER_INTRO_DELAY_MS = 800;
     constexpr unsigned long RESULT_DELAY_MS = 1500;
+
+    constexpr int CARDS_Y = 9; // same card height as in poker
 
     Phase phase = Phase::DEALING;
     Outcome outcome = Outcome::PUSH;
@@ -106,6 +109,7 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
                 AddCardToHand(croupierHand, DealCard(deck));
                 croupierCardsSum = HandValue(croupierHand.values, croupierHand.count);
             }
+            CardSound(0);
 
             dealStep++;
             phaseStart = millis();
@@ -131,6 +135,7 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
         // End drawing cards
         if (input.justPressed[1][1]) // Down
         {
+            SelectSound(0);
             StartDealerTurn();
             needsRedraw = true;
         }
@@ -142,6 +147,7 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
 
             if (playerHand.count < MAX_HAND)
             {
+                SelectSound(0);
                 phase = Phase::PLAYER_DRAWING;
                 phaseStart = millis();
             }
@@ -153,6 +159,7 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
         {
             AddCardToHand(playerHand, DealCard(deck));
             playerCardsSum = HandValue(playerHand.values, playerHand.count);
+            CardSound(0);
             needsRedraw = true;
 
             if (playerCardsSum > 21)
@@ -195,12 +202,14 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
             if (dealerShown < croupierHand.count)
             {
                 dealerShown++;
+                CardSound(0);
             }
             else if (croupierCardsSum < 17 && croupierHand.count < MAX_HAND && deck.remaining > 0)
             {
                 AddCardToHand(croupierHand, DealCard(deck));
                 croupierCardsSum = HandValue(croupierHand.values, croupierHand.count);
                 dealerShown++;
+                CardSound(0);
             }
             else
             {
@@ -216,18 +225,35 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
             {
                 resultShown = true;
                 needsRedraw = true;
+
+                if (outcome == Outcome::PLAYER_WIN)
+                {
+                    WinSound(0);
+                }
+                else if (outcome == Outcome::DEALER_WIN)
+                {
+                    LoseSound(0);
+                }
+                else
+                {
+                    TieSound(0);
+                }
             }
             break;
         }
 
         if (input.justPressed[0][1]) // Right / new game
         {
+            StopSound();
+            SelectSound(0);
             ResetLevel2();
             needsRedraw = true;
         }
 
         if (input.justPressed[1][0]) // left / go back to menu
         {
+            StopSound();
+            SelectSound(0);
             needsRedraw = true;
             return ScreenState::MENU;
         }
@@ -235,28 +261,6 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
     }
 
     return ScreenState::BLACKJACK;
-}
-
-// drawing input symbols
-static void DrawArrowRight(U8G2& u8g2, int x, int y)
-{
-    u8g2.drawLine(x, y + 2, x + 6, y + 2);
-    u8g2.drawLine(x + 4, y, x + 6, y + 2);
-    u8g2.drawLine(x + 4, y + 4, x + 6, y + 2);
-}
-
-static void DrawArrowLeft(U8G2& u8g2, int x, int y)
-{
-    u8g2.drawLine(x, y + 2, x + 6, y + 2);
-    u8g2.drawLine(x, y + 2, x + 2, y);
-    u8g2.drawLine(x, y + 2, x + 2, y + 4);
-}
-
-static void DrawArrowDown(U8G2& u8g2, int x, int y)
-{
-    u8g2.drawLine(x + 2, y, x + 2, y + 6);
-    u8g2.drawLine(x, y + 4, x + 2, y + 6);
-    u8g2.drawLine(x + 4, y + 4, x + 2, y + 6);
 }
 
 void DrawLevel2(U8G2& u8g2, const InputFrame& input)
@@ -272,11 +276,11 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
     {
         if (showCroupier)
         {
-            DrawHand(u8g2, croupierHand.suits, croupierHand.values, dealerShown, (64 - CARD_H) / 2); // drawing dealer s cards
+            DrawHand(u8g2, croupierHand.suits, croupierHand.values, dealerShown, CARDS_Y); // drawing dealer s cards
         }
         else
         {
-            DrawHand(u8g2, playerHand.suits, playerHand.values, playerHand.count, (64 - CARD_H) / 2); // drawing player s cards
+            DrawHand(u8g2, playerHand.suits, playerHand.values, playerHand.count, CARDS_Y); // drawing player s cards
         }
     }
 
@@ -287,7 +291,7 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
 
     char line[24]; // represents total cards of player and dealer
     snprintf(line, sizeof(line), "Total: %d", playerCardsSum); // Drawing sum of player Cards
-    u8g2.drawStr(0, 56, line);
+    u8g2.drawStr(0, 55, line);
 
     if (showCroupier && cardsVisible)
     {
@@ -305,22 +309,24 @@ void DrawLevel2(U8G2& u8g2, const InputFrame& input)
         snprintf(line, sizeof(line), "Dealer: %s", croupierHand.count > 0 ? croupierHand.values[0] : "?");
     }
 
-    u8g2.drawStr(70, 56, line);
+    u8g2.drawStr(70, 55, line);
+
+    u8g2.drawHLine(0, 56, SCREEN_WIDTH); // same line as in dino
 
     if (phase == Phase::PLAYER_TURN) // playtime instructions Right Draw Down Stop
     {
-        DrawArrowDown(u8g2, 0, 57);
+        DrawArrow(u8g2, 0, 57, ArrowDir::DOWN);
         u8g2.drawStr(9, 63, "Stop");
 
-        DrawArrowRight(u8g2, 48, 57);
+        DrawArrow(u8g2, 48, 57, ArrowDir::RIGHT);
         u8g2.drawStr(57, 63, "Draw");
     }
     else if (phase == Phase::RESULT && resultShown) // After gameInstrustions
     {
-        DrawArrowLeft(u8g2, 0, 57);
+        DrawArrow(u8g2, 0, 57, ArrowDir::LEFT);
         u8g2.drawStr(9, 63, "Menu");
 
-        DrawArrowRight(u8g2, 50, 57);
+        DrawArrow(u8g2, 50, 57, ArrowDir::RIGHT);
         u8g2.drawStr(59, 63, "New");
     }
     else // player cant press anything, when 1) drawing cards, 2) dealer turn 3) waiting for game to end

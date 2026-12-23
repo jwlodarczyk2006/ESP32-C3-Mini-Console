@@ -1,8 +1,8 @@
-// src/Level3Screen.cpp
 #include <stdlib.h>
 #include "Poker.h"
 #include "Cards.h"
 #include "Screen.h"
+#include "Sounds.h"
 
 namespace
 {
@@ -119,6 +119,7 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
             {
                 AddCardToHand(dealerHand, DealCard(deck));
             }
+            CardSound(0);
 
             dealStep++;
             phaseStart = millis();
@@ -137,22 +138,26 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
         if (input.justPressed[1][0]) // Left - move cursor
         {
             cursor = (cursor + POKER_HAND - 1) % POKER_HAND;
+            MoveSound(0);
             needsRedraw = true;
         }
         else if (input.justPressed[0][1]) // Right - move cursor
         {
             cursor = (cursor + 1) % POKER_HAND;
+            MoveSound(0);
             needsRedraw = true;
         }
         else if (input.justPressed[0][0]) // Up - mark / unmark card for swap
         {
             playerMarked[cursor] = !playerMarked[cursor];
+            SelectSound(0);
             needsRedraw = true;
         }
         else if (input.justPressed[1][1]) // Down - confirm
         {
             if (CountMarked(playerMarked) >= MIN_SWAP)
             {
+                SelectSound(0);
                 needsRedraw = true;
 
                 if (CountMarked(playerMarked) == 0)
@@ -177,6 +182,7 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
             if (ReplaceNextMarked(playerHand, playerMarked, deck))
             {
                 EvaluateHand(playerHand, playerCategory);
+                CardSound(0);
             }
             else
             {
@@ -217,6 +223,7 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
                 }
 
                 dealerRevealed++; // reveal next card, one by one
+                CardSound(0);
             }
             else
             {
@@ -232,18 +239,35 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
             {
                 resultShown = true;
                 needsRedraw = true;
+
+                if (outcome == Outcome::PLAYER_WIN)
+                {
+                    WinSound(0);
+                }
+                else if (outcome == Outcome::DEALER_WIN)
+                {
+                    LoseSound(0);
+                }
+                else
+                {
+                    TieSound(0);
+                }
             }
             break;
         }
 
         if (input.justPressed[0][1]) // Right / new game
         {
+            StopSound();
+            SelectSound(0);
             ResetLevel3();
             needsRedraw = true;
         }
 
         if (input.justPressed[1][0]) // Left / go back to menu
         {
+            StopSound();
+            SelectSound(0);
             needsRedraw = true;
             return ScreenState::MENU;
         }
@@ -299,7 +323,7 @@ void DrawLevel3(U8G2& u8g2, const InputFrame& input)
     if (phase == Phase::PLAYER_TURN)
     {
         const int cx = cursor * (CARD_W + CARD_GAP) + CARD_W / 2;
-        u8g2.drawTriangle(cx - 3, 49, cx + 3, 49, cx, 46);
+        u8g2.drawTriangle(cx - 3, 48, cx + 3, 48, cx, 45);
     }
 
     // info line
@@ -307,24 +331,26 @@ void DrawLevel3(U8G2& u8g2, const InputFrame& input)
 
     if (phase == Phase::PLAYER_TURN || phase == Phase::PLAYER_REPLACING || phase == Phase::PLAYER_REVIEW)
     {
-        u8g2.drawStr(0, 56, CATEGORY_NAMES[(int)playerCategory]);
+        u8g2.drawStr(0, 55, CATEGORY_NAMES[(int)playerCategory]);
 
         if (phase != Phase::PLAYER_REVIEW)
         {
             snprintf(line, sizeof(line), "Swap: %d", CountMarked(playerMarked));
-            u8g2.drawStr(128 - u8g2.getStrWidth(line), 56, line);
+            u8g2.drawStr(128 - u8g2.getStrWidth(line), 55, line);
         }
     }
     else if (phase == Phase::DEALER_TURN)
     {
         snprintf(line, sizeof(line), "Dealer swaps: %d", dealerSwapCount);
-        u8g2.drawStr(0, 56, line);
+        u8g2.drawStr(0, 55, line);
     }
     else if (phase == Phase::RESULT && !resultShown)
     {
         snprintf(line, sizeof(line), "Dealer: %s", CATEGORY_NAMES[(int)dealerCategory]);
-        u8g2.drawStr(0, 56, line);
+        u8g2.drawStr(0, 55, line);
     }
+
+    u8g2.drawHLine(0, 56, SCREEN_WIDTH); // same line as in dino
 
     // input instructions
     if (phase == Phase::PLAYER_TURN)

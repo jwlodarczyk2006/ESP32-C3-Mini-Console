@@ -30,4 +30,6 @@ void WinSound(unsigned long durationMs = 0);
 void LoseSound(unsigned long durationMs = 0);
 void TieSound(unsigned long durationMs = 0);
 void JumpSound(unsigned long durationMs = 0);      // T-Rex jump
+void MoveSnakeSound(unsigned long durationMs = 0); 
+void EatSound(unsigned long durationMs = 0); 
 void GameOverSound(unsigned long durationMs = 0);  // T-Rex crash
