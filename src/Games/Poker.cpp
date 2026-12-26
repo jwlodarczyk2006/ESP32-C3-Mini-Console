@@ -77,7 +77,7 @@ namespace
     }
 }
 
-void ResetLevel3()
+void ResetPoker()
 {
     randomSeed(micros() ^ esp_random());
 
@@ -103,7 +103,7 @@ void ResetLevel3()
     phaseStart = millis();
 }
 
-ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
+ScreenState UpdatePoker(const InputFrame& input, bool& needsRedraw)
 {
     switch (phase)
     {
@@ -260,7 +260,7 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
         {
             StopSound();
             SelectSound(0);
-            ResetLevel3();
+            ResetPoker();
             needsRedraw = true;
         }
 
@@ -277,7 +277,7 @@ ScreenState UpdateLevel3(const InputFrame& input, bool& needsRedraw)
     return ScreenState::POKER;
 }
 
-void DrawLevel3(U8G2& u8g2, const InputFrame& input)
+void DrawPoker(U8G2& u8g2, const InputFrame& input)
 {
     (void)input;
     u8g2.clearBuffer();

@@ -8,12 +8,15 @@ enum class ScreenState
 {
     LOADING,
     MENU,
-    TREXRUN,
-    BLACKJACK,
-    POKER,
-    SNAKE,
-    TETRIS,
+    DINORUN,
+    WORM,
     ALIENMAZE,
+    FALLINGBLOCKS,
+    JUMPINGBIRD,
+    GAME2048,
+    MEMORY,
+    POKER,
+    BLACKJACK
 };
 
 struct InputFrame

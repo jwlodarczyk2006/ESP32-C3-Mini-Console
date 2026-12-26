@@ -72,7 +72,7 @@ namespace
     }
 }
 
-void ResetLevel2()
+void ResetBlackjack()
 {
     randomSeed(micros() ^ esp_random());
 
@@ -91,7 +91,7 @@ void ResetLevel2()
     phaseStart = millis();
 }
 
-ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
+ScreenState UpdateBlackjack(const InputFrame& input, bool& needsRedraw)
 {
     switch (phase)
     {
@@ -246,7 +246,7 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
         {
             StopSound();
             SelectSound(0);
-            ResetLevel2();
+            ResetBlackjack();
             needsRedraw = true;
         }
 
@@ -263,7 +263,7 @@ ScreenState UpdateLevel2(const InputFrame& input, bool& needsRedraw)
     return ScreenState::BLACKJACK;
 }
 
-void DrawLevel2(U8G2& u8g2, const InputFrame& input)
+void DrawBlackjack(U8G2& u8g2, const InputFrame& input)
 {
     (void)input;
     u8g2.clearBuffer();

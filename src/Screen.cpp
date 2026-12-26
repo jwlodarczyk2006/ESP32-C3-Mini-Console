@@ -2,12 +2,15 @@
 #include <Wire.h>
 #include <U8g2lib.h>
 #include "Screen.h"
-#include "T-RexRun.h"
-#include "BlackJack.h"
-#include "Poker.h"
-#include "Snake.h"
-#include "Tetris.h"
+#include "DinoRun.h"
+#include "Worm.h"
 #include "AlienMaze.h"
+#include "FallingBlocks.h"
+#include "JumpingBird.h"
+#include "Game2048.h"
+#include "Memory.h"
+#include "Poker.h"
+#include "BlackJack.h"
 #include "LoadingScreen.h"
 #include "Sounds.h"
 
@@ -20,7 +23,7 @@ namespace
 
     int menuIndex = 0;
     int menuScroll = 0;
-    constexpr int MENU_COUNT = 6;
+    constexpr int MENU_COUNT = 9;
     constexpr int MENU_VISIBLE_ROWS = 3;
     constexpr int GROUND_Y = 56;
 
@@ -86,33 +89,48 @@ namespace
             needsRedraw = true;
             if (menuIndex == 0)
             {
-                ResetLevel1();
-                return ScreenState::TREXRUN;
+                ResetDinoRun();
+                return ScreenState::DINORUN;
             }
             if (menuIndex == 1)
             {
-                ResetLevel2();
-                return ScreenState::BLACKJACK;
+                ResetWorm();
+                return ScreenState::WORM;
             }
             if (menuIndex == 2)
             {
-                ResetLevel3();
-                return ScreenState::POKER;
+                ResetAlienMaze();
+                return ScreenState::ALIENMAZE;
             }
             if (menuIndex == 3)
             {
-                ResetSnake();
-                return ScreenState::SNAKE;
+                ResetFallingBlocks();
+                return ScreenState::FALLINGBLOCKS;
             }
             if (menuIndex == 4)
             {
-                ResetTetris();
-                return ScreenState::TETRIS;
+                ResetJumpingBird();
+                return ScreenState::JUMPINGBIRD;
             }
             if (menuIndex == 5)
             {
-                ResetLevel4();
-                return ScreenState::ALIENMAZE;
+                ResetGame2048();
+                return ScreenState::GAME2048;
+            }
+            if (menuIndex == 6)
+            {
+                ResetMemory();
+                return ScreenState::MEMORY;
+            }
+            if (menuIndex == 7)
+            {
+                ResetPoker();
+                return ScreenState::POKER;
+            }
+            if (menuIndex == 8)
+            {
+                ResetBlackjack();
+                return ScreenState::BLACKJACK;
             }
         }
 
@@ -126,7 +144,7 @@ namespace
         u8g2.setFont(u8g2_font_ncenB08_tr);// Title font
         u8g2.drawStr(0, 14, "GAME SELECTION");
 
-        const char* items[MENU_COUNT] = {"T-Rex run", "Blackjack", "Poker", "Snake", "Tetris", "Alien Maze"};
+        const char* items[MENU_COUNT] = {"Dino Run", "Worm", "Alien Maze", "Falling Blocks", "Jumping Bird", "2048", "Memory", "Poker", "Blackjack"};
 
         u8g2.setFont(u8g2_font_ncenR08_tr); // Levels font
 
@@ -181,29 +199,41 @@ ScreenState UpdateScreen(ScreenState current, const InputFrame& input, bool& nee
     {
         return UpdateMenu(input, needsRedraw);
     }
-    if (current == ScreenState::TREXRUN)
+    if (current == ScreenState::DINORUN)
     {
-        return UpdateLevel1(input, needsRedraw);
+        return UpdateDinoRun(input, needsRedraw);
     }
-    if (current == ScreenState::BLACKJACK)
+    if (current == ScreenState::WORM)
     {
-        return UpdateLevel2(input, needsRedraw);
-    }
-    if (current == ScreenState::POKER)
-    {
-        return UpdateLevel3(input, needsRedraw);
-    }
-    if (current == ScreenState::SNAKE)
-    {
-        return UpdateSnake(input, needsRedraw);
-    }
-    if (current == ScreenState::TETRIS)
-    {
-        return UpdateTetris(input, needsRedraw);
+        return UpdateWorm(input, needsRedraw);
     }
     if (current == ScreenState::ALIENMAZE)
     {
-        return UpdateLevel4(input, needsRedraw);
+        return UpdateAlienMaze(input, needsRedraw);
+    }
+    if (current == ScreenState::FALLINGBLOCKS)
+    {
+        return UpdateFallingBlocks(input, needsRedraw);
+    }
+    if (current == ScreenState::JUMPINGBIRD)
+    {
+        return UpdateJumpingBird(input, needsRedraw);
+    }
+    if (current == ScreenState::GAME2048)
+    {
+        return UpdateGame2048(input, needsRedraw);
+    }
+    if (current == ScreenState::MEMORY)
+    {
+        return UpdateMemory(input, needsRedraw);
+    }
+    if (current == ScreenState::POKER)
+    {
+        return UpdatePoker(input, needsRedraw);
+    }
+    if (current == ScreenState::BLACKJACK)
+    {
+        return UpdateBlackjack(input, needsRedraw);
     }
 
     return UpdateMenu(input, needsRedraw);
@@ -222,29 +252,41 @@ void DrawScreen(ScreenState current, const InputFrame& input)
     {
         DrawMenu();
     }
-    else if (current == ScreenState::TREXRUN)
+    else if (current == ScreenState::DINORUN)
     {
-        DrawLevel1(u8g2, input);
+        DrawDinoRun(u8g2, input);
     }
-    else if (current == ScreenState::BLACKJACK)
+    else if (current == ScreenState::WORM)
     {
-        DrawLevel2(u8g2, input);
-    }
-    else if (current == ScreenState::POKER)
-    {
-        DrawLevel3(u8g2, input);
-    }
-    else if (current == ScreenState::SNAKE)
-    {
-        DrawSnake(u8g2, input);
-    }
-    else if (current == ScreenState::TETRIS)
-    {
-        DrawTetris(u8g2, input);
+        DrawWorm(u8g2, input);
     }
     else if (current == ScreenState::ALIENMAZE)
     {
-        DrawLevel4(u8g2, input);
+        DrawAlienMaze(u8g2, input);
+    }
+    else if (current == ScreenState::FALLINGBLOCKS)
+    {
+        DrawFallingBlocks(u8g2, input);
+    }
+    else if (current == ScreenState::JUMPINGBIRD)
+    {
+        DrawJumpingBird(u8g2, input);
+    }
+    else if (current == ScreenState::GAME2048)
+    {
+        DrawGame2048(u8g2, input);
+    }
+    else if (current == ScreenState::MEMORY)
+    {
+        DrawMemory(u8g2, input);
+    }
+    else if (current == ScreenState::POKER)
+    {
+        DrawPoker(u8g2, input);
+    }
+    else if (current == ScreenState::BLACKJACK)
+    {
+        DrawBlackjack(u8g2, input);
     }
 
     u8g2.sendBuffer();

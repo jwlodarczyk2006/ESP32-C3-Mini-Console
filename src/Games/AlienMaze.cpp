@@ -257,7 +257,7 @@ namespace
     }
 }
 
-void ResetLevel4()
+void ResetAlienMaze()
 {
     dotsLeft = 0;
     mazeIndex = random(0, MAZE_COUNT); // pick a random maze
@@ -294,7 +294,7 @@ void ResetLevel4()
     lastAlienMs = millis();
 }
 
-ScreenState UpdateLevel4(const InputFrame& input, bool& needsRedraw)
+ScreenState UpdateAlienMaze(const InputFrame& input, bool& needsRedraw)
 {
     if (gameOver)
     {
@@ -312,7 +312,7 @@ ScreenState UpdateLevel4(const InputFrame& input, bool& needsRedraw)
         if (input.justPressed[0][1]) // Right = new game
         {
             StopSound();
-            ResetLevel4();
+            ResetAlienMaze();
             needsRedraw = true;
         }
         return ScreenState::ALIENMAZE;
@@ -373,7 +373,7 @@ ScreenState UpdateLevel4(const InputFrame& input, bool& needsRedraw)
     return ScreenState::ALIENMAZE;
 }
 
-void DrawLevel4(U8G2& u8g2, const InputFrame& input)
+void DrawAlienMaze(U8G2& u8g2, const InputFrame& input)
 {
     (void)input;
 

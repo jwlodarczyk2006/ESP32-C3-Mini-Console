@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <Preferences.h> // Saving in flash memory
-#include "Snake.h"
+#include "Worm.h"
 #include "Screen.h"
 #include "Sounds.h"
 
@@ -14,7 +14,7 @@ namespace
     constexpr int GROUND_Y = 56;
     constexpr int GRID_COLS = SCREEN_WIDTH / CELL_SIZE;           // 32
     constexpr int GRID_ROWS = (GROUND_Y - PLAY_TOP) / CELL_SIZE; // 11
-    constexpr int MAX_SNAKE = GRID_COLS * GRID_ROWS;
+    constexpr int MAX_WORM = GRID_COLS * GRID_ROWS;
     constexpr int FOOD_EDGE_OFFSET_PX = 2; // minimum distance from playfield edges in pixels
     constexpr int FOOD_EDGE_OFFSET_CELLS = (FOOD_EDGE_OFFSET_PX + CELL_SIZE - 1) / CELL_SIZE;
 
@@ -30,7 +30,7 @@ namespace
     };
 
     // Game state
-    Point snake[MAX_SNAKE];
+    Point snake[MAX_WORM];
     int snakeLength = 0;
     Dir dir = Dir::RIGHT;
     Dir dirQueue[MAX_QUEUE];   // turns waiting for the next steps
@@ -101,7 +101,7 @@ namespace
 
     void SpawnFood()
     {
-        if (snakeLength >= MAX_SNAKE)
+        if (snakeLength >= MAX_WORM)
         {
             winGame = true;
             gameOver = true;
@@ -244,7 +244,7 @@ namespace
     }
 }
 
-void ResetSnake()
+void ResetWorm()
 {
     LoadHighScore();
     randomSeed(micros() ^ esp_random());
@@ -268,13 +268,13 @@ void ResetSnake()
     SpawnFood();
 }
 
-ScreenState UpdateSnake(const InputFrame& input, bool& needsRedraw)
+ScreenState UpdateWorm (const InputFrame& input, bool& needsRedraw)
 {
     if (gameOver)
     {
         if (millis() - gameOverMs < RESTART_DELAY_MS) // too early
         {
-            return ScreenState::SNAKE;
+            return ScreenState::WORM;
         }
 
         if (input.justPressed[1][0]) // Left = back to menu
@@ -288,10 +288,10 @@ ScreenState UpdateSnake(const InputFrame& input, bool& needsRedraw)
         {
             StopSound();
             SelectSound(0);
-            ResetSnake();
+            ResetWorm();
             needsRedraw = true;
         }
-        return ScreenState::SNAKE;
+        return ScreenState::WORM;
     }
 
     const unsigned long now = millis();
@@ -327,10 +327,10 @@ ScreenState UpdateSnake(const InputFrame& input, bool& needsRedraw)
         needsRedraw = true;
     }
 
-    return ScreenState::SNAKE;
+    return ScreenState::WORM;
 }
 
-void DrawSnake(U8G2& u8g2, const InputFrame& input)
+void DrawWorm(U8G2& u8g2, const InputFrame& input)
 {
     (void)input;
 

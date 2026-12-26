@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <Preferences.h> // Saving in flash memory
-#include "Tetris.h"
+#include "FallingBlocks.h"
 #include "Screen.h"
 #include "Sounds.h"
 
@@ -256,7 +256,7 @@ namespace
     }
 }
 
-void ResetTetris()
+void ResetFallingBlocks()
 {
     LoadHighScore();
     randomSeed(micros() ^ esp_random());
@@ -278,13 +278,13 @@ void ResetTetris()
     SpawnPiece();
 }
 
-ScreenState UpdateTetris(const InputFrame& input, bool& needsRedraw)
+ScreenState UpdateFallingBlocks(const InputFrame& input, bool& needsRedraw)
 {
     if (gameOver)
     {
         if (millis() - gameOverMs < RESTART_DELAY_MS) // too early
         {
-            return ScreenState::TETRIS;
+            return ScreenState::FALLINGBLOCKS;
         }
 
         if (input.justPressed[1][0]) // Left = back to menu
@@ -298,10 +298,10 @@ ScreenState UpdateTetris(const InputFrame& input, bool& needsRedraw)
         {
             StopSound();
             SelectSound(0);
-            ResetTetris();
+            ResetFallingBlocks();
             needsRedraw = true;
         }
-        return ScreenState::TETRIS;
+        return ScreenState::FALLINGBLOCKS;
     }
 
     const unsigned long now = millis();
@@ -380,10 +380,10 @@ ScreenState UpdateTetris(const InputFrame& input, bool& needsRedraw)
         needsRedraw = true;
     }
 
-    return ScreenState::TETRIS;
+    return ScreenState::FALLINGBLOCKS;
 }
 
-void DrawTetris(U8G2& u8g2, const InputFrame& input)
+void DrawFallingBlocks(U8G2& u8g2, const InputFrame& input)
 {
     (void)input;
 
