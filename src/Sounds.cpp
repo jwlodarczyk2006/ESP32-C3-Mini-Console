@@ -56,6 +56,9 @@ namespace
     const Note TETRIS_LINE_SND[]      = { {N_E5, 70}, {N_G5, 70}, {N_C6, 140} };
     const Note TETRIS_GAME_OVER_SND[] = { {N_E4, 150}, {N_DS4, 150}, {N_D5, 150}, {N_C4, 450} };
 
+    const Note ALIEN_EAT_SND[]    = { {N_B5, 25}, {N_E6, 25} };
+
+    const Note ALIEN_POWER_SND[]  = { {N_E5, 40}, {N_A5, 40} };
 
     const Note GAME_OVER_SND[] = { {N_A4, 150}, {N_GS4, 150}, {N_G4, 150}, {N_F4, 500} };
     
@@ -238,5 +241,9 @@ void EatSound(unsigned long durationMs)      { StartSequence(EAT_SND, durationMs
 void TetrisMoveSound(unsigned long durationMs)     { StartSequence(TETRIS_MOVE_SND, durationMs); }
 void TetrisRotateSound(unsigned long durationMs)   { StartSequence(TETRIS_ROTATE_SND, durationMs); }
 void TetrisLineSound(unsigned long durationMs)     { StartSequence(TETRIS_LINE_SND, durationMs); }
+
+void AlienEatSound(unsigned long durationMs)    { StartSequence(ALIEN_EAT_SND, durationMs); }
+
+void AlienPowerSound(unsigned long durationMs)  { StartSequence(ALIEN_POWER_SND, durationMs); }
 
 void GameOverSound(unsigned long durationMs) { StartSequence(GAME_OVER_SND, durationMs); }

@@ -7,6 +7,7 @@
 #include "Poker.h"
 #include "Snake.h"
 #include "Tetris.h"
+#include "AlienMaze.h"
 #include "LoadingScreen.h"
 #include "Sounds.h"
 
@@ -19,7 +20,7 @@ namespace
 
     int menuIndex = 0;
     int menuScroll = 0;
-    constexpr int MENU_COUNT = 5;
+    constexpr int MENU_COUNT = 6;
     constexpr int MENU_VISIBLE_ROWS = 3;
     constexpr int GROUND_Y = 56;
 
@@ -108,6 +109,11 @@ namespace
                 ResetTetris();
                 return ScreenState::TETRIS;
             }
+            if (menuIndex == 5)
+            {
+                ResetLevel4();
+                return ScreenState::ALIENMAZE;
+            }
         }
 
         return ScreenState::MENU;
@@ -120,7 +126,7 @@ namespace
         u8g2.setFont(u8g2_font_ncenB08_tr);// Title font
         u8g2.drawStr(0, 14, "GAME SELECTION");
 
-        const char* items[MENU_COUNT] = {"T-Rex run", "Blackjack", "Poker", "Snake", "Tetris"};
+        const char* items[MENU_COUNT] = {"T-Rex run", "Blackjack", "Poker", "Snake", "Tetris", "Alien Maze"};
 
         u8g2.setFont(u8g2_font_ncenR08_tr); // Levels font
 
@@ -195,6 +201,10 @@ ScreenState UpdateScreen(ScreenState current, const InputFrame& input, bool& nee
     {
         return UpdateTetris(input, needsRedraw);
     }
+    if (current == ScreenState::ALIENMAZE)
+    {
+        return UpdateLevel4(input, needsRedraw);
+    }
 
     return UpdateMenu(input, needsRedraw);
 }
@@ -231,6 +241,10 @@ void DrawScreen(ScreenState current, const InputFrame& input)
     else if (current == ScreenState::TETRIS)
     {
         DrawTetris(u8g2, input);
+    }
+    else if (current == ScreenState::ALIENMAZE)
+    {
+        DrawLevel4(u8g2, input);
     }
 
     u8g2.sendBuffer();

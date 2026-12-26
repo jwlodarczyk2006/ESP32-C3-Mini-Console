@@ -20,7 +20,8 @@ namespace
 
     // Physics and timing
     constexpr unsigned long FRAME_MS = 140;           // one game step
-    constexpr unsigned long INPUT_BUFFER_MS = 120;    // small handicap for late direction input
+    constexpr int MAX_QUEUE = 2;                      // remembered turns
+    constexpr unsigned long DRAW_MS = 30;             // screen refresh
 
     struct Point
     {
@@ -32,16 +33,19 @@ namespace
     Point snake[MAX_SNAKE];
     int snakeLength = 0;
     Dir dir = Dir::RIGHT;
-    Dir nextDir = Dir::RIGHT;
-    bool hasBufferedDir = false;
-    unsigned long bufferedDirMs = 0;
+    Dir dirQueue[MAX_QUEUE];   // turns waiting for the next steps
+    int queued = 0;
     Point food = {0, 0};
+    Point prevTail = {0, 0};   // tail position before the last step
 
     uint32_t score = 0;
     uint32_t highScore = 0;    // not cleared on reset
     bool gameOver = false;
+    unsigned long gameOverMs = 0; // when the game ended
+    constexpr unsigned long RESTART_DELAY_MS = 500;
     bool winGame = false;
     unsigned long lastFrameMs = 0;
+    unsigned long lastDrawMs = 0;
 
     Preferences prefs;
 
@@ -68,20 +72,19 @@ namespace
         return false;
     }
 
-    void QueueDir(Dir candidate, unsigned long now)
+    void QueueDir(Dir candidate)
     {
-        if (IsOppositeDir(dir, candidate))
+        // compare with the last planned direction, not only the current one
+        const Dir last = (queued > 0) ? dirQueue[queued - 1] : dir;
+
+        if (candidate == last || IsOppositeDir(last, candidate) || queued >= MAX_QUEUE)
         {
-            return; // cannot reverse directly into own neck
+            return;
         }
 
-        if (candidate != nextDir)
-        {
-            nextDir = candidate;
-            hasBufferedDir = true;
-            bufferedDirMs = now;
-            MoveSnakeSound(0); // play only on direction change
-        }
+        dirQueue[queued] = candidate;
+        queued = queued + 1;
+        MoveSnakeSound(0); // play only on direction change
     }
 
     bool IsOnSnake(int x, int y)
@@ -102,6 +105,7 @@ namespace
         {
             winGame = true;
             gameOver = true;
+            gameOverMs = millis();
             return;
         }
 
@@ -144,6 +148,7 @@ namespace
     {
         winGame = won;
         gameOver = true;
+        gameOverMs = millis();
 
         if (score > highScore)
         {
@@ -161,17 +166,15 @@ namespace
         }
     }
 
-    void StepGame(unsigned long now)
+    void StepGame()
     {
-        // Expire buffered handicap input if it sat too long
-        if (hasBufferedDir && (now - bufferedDirMs > INPUT_BUFFER_MS))
+        // take one turn from the queue
+        if (queued > 0)
         {
-            nextDir = dir;
-            hasBufferedDir = false;
+            dir = dirQueue[0];
+            dirQueue[0] = dirQueue[1];
+            queued = queued - 1;
         }
-
-        dir = nextDir;
-        hasBufferedDir = false;
 
         Point head = snake[0];
         if (dir == Dir::UP)
@@ -210,6 +213,8 @@ namespace
                 return;
             }
         }
+
+        prevTail = snake[snakeLength - 1];
 
         if (willEat)
         {
@@ -251,11 +256,10 @@ void ResetSnake()
     snake[0] = {startX, startY};
     snake[1] = {startX - 1, startY};
     snake[2] = {startX - 2, startY};
+    prevTail = {startX - 3, startY};
 
     dir = Dir::RIGHT;
-    nextDir = Dir::RIGHT;
-    hasBufferedDir = false;
-    bufferedDirMs = 0;
+    queued = 0;
     score = 0;
     gameOver = false;
     winGame = false;
@@ -268,6 +272,11 @@ ScreenState UpdateSnake(const InputFrame& input, bool& needsRedraw)
 {
     if (gameOver)
     {
+        if (millis() - gameOverMs < RESTART_DELAY_MS) // too early
+        {
+            return ScreenState::SNAKE;
+        }
+
         if (input.justPressed[1][0]) // Left = back to menu
         {
             StopSound();
@@ -287,28 +296,34 @@ ScreenState UpdateSnake(const InputFrame& input, bool& needsRedraw)
 
     const unsigned long now = millis();
 
-    // Buffer direction input so slightly late presses still register
+    // Remember turns until the snake can use them
     if (input.justPressed[0][0]) // Up
     {
-        QueueDir(Dir::UP, now);
+        QueueDir(Dir::UP);
     }
     else if (input.justPressed[1][1]) // Down
     {
-        QueueDir(Dir::DOWN, now);
+        QueueDir(Dir::DOWN);
     }
     else if (input.justPressed[1][0]) // Left
     {
-        QueueDir(Dir::LEFT, now);
+        QueueDir(Dir::LEFT);
     }
     else if (input.justPressed[0][1]) // Right
     {
-        QueueDir(Dir::RIGHT, now);
+        QueueDir(Dir::RIGHT);
     }
 
     if (now - lastFrameMs >= FRAME_MS)
     {
         lastFrameMs = now;
-        StepGame(now);
+        StepGame();
+        needsRedraw = true;
+    }
+
+    if (now - lastDrawMs >= DRAW_MS) // redraw often
+    {
+        lastDrawMs = now;
         needsRedraw = true;
     }
 
@@ -331,11 +346,19 @@ void DrawSnake(U8G2& u8g2, const InputFrame& input)
     u8g2.drawFrame(foodPxX, foodPxY, CELL_SIZE, CELL_SIZE);
     u8g2.drawPixel(foodPxX + 1, foodPxY + 1);
 
+    // how much of the step is done (0..FRAME_MS)
+    unsigned long elapsed = millis() - lastFrameMs;
+    if (elapsed > FRAME_MS || gameOver) elapsed = FRAME_MS;
+    const int t = static_cast<int>(elapsed);
+    const int step = static_cast<int>(FRAME_MS);
+
     // Snake segments (head is full cell, body is slightly inset)
     for (int i = 0; i < snakeLength; i = i + 1)
     {
-        const int pxX = snake[i].x * CELL_SIZE;
-        const int pxY = PLAY_TOP + snake[i].y * CELL_SIZE;
+        // every segment slides from its old cell to the new one
+        const Point from = (i + 1 < snakeLength) ? snake[i + 1] : prevTail;
+        const int pxX = from.x * CELL_SIZE + (snake[i].x - from.x) * CELL_SIZE * t / step;
+        const int pxY = PLAY_TOP + from.y * CELL_SIZE + (snake[i].y - from.y) * CELL_SIZE * t / step;
         if (i == 0)
         {
             u8g2.drawBox(pxX, pxY, CELL_SIZE, CELL_SIZE);

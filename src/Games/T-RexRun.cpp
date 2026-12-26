@@ -1,5 +1,6 @@
+// src/Level1Screen.cpp
 #include <Arduino.h>
-#include <Preferences.h> // Saving in flash memory
+#include <Preferences.h> // flash memory
 #include "T-RexRun.h"
 #include "Screen.h"
 #include "Sounds.h"
@@ -16,14 +17,8 @@ namespace
 
     // Physics and timing
     constexpr unsigned long FRAME_MS = 30; // one game step
-    constexpr uint32_t DAY_NIGHT_SCORE_STEP = 300; // toggle day/night every X points
-    
-    constexpr int CACTUS_SPAWN_DELAY = 15; // random (0, x)
-    constexpr int CACTUS_MIN_W = 5;
-    constexpr int CACTUS_MAX_W = 8;
-    constexpr int CACTUS_MIN_H = 13;
-    constexpr int CACTUS_MAX_H = 16;
-
+    constexpr uint32_t DAY_NIGHT_POINTS = 500; // change colors every x points
+    constexpr int CACTUS_SPAWN_DELAY = 30; // random (0, x)
     constexpr float GRAVITY = 0.7f;
     constexpr float JUMP_SPEED = 7.0f;
     constexpr float START_SPEED = 2.5f;
@@ -40,31 +35,32 @@ namespace
     uint32_t frameCount = 0;
     uint32_t score = 0;
     uint32_t highScore = 0;    // not cleared on reset
-    bool isNight = false;
     bool gameOver = false;
+    unsigned long gameOverMs = 0; // when the game ended
+    constexpr unsigned long RESTART_DELAY_MS = 500;
     unsigned long lastFrameMs = 0;
 
     Preferences prefs;
 
-    void LoadHighScore() // loading highest score
+    void LoadHighScore()
     {
         prefs.begin("trex", false);           // false = read and write
-        highScore = prefs.getUInt("highestScore", 0); // 0 if nothing saved yet
+        highScore = prefs.getUInt("high", 0); // 0 if nothing saved yet
         prefs.end();
     }
 
-    void SaveHighScore() // saving highest score
+    void SaveHighScore()
     {
         prefs.begin("trex", false);
-        prefs.putUInt("highestScore", highScore);
+        prefs.putUInt("high", highScore);
         prefs.end();
     }
 
     void SpawnCactus()
     {
         cactusX = SCREEN_WIDTH + random(0, CACTUS_SPAWN_DELAY); // random distance behind the screen
-        cactusW = random(CACTUS_MIN_W, CACTUS_MAX_W + 1); // width
-        cactusH = random(CACTUS_MIN_H, CACTUS_MAX_H + 1); // height
+        cactusW = random(5, 9); // width
+        cactusH = random(8, 15); // height
     }
 
     bool CheckCollision()
@@ -114,15 +110,12 @@ namespace
         if (frameCount % 3 == 0)
         {
             score = score + 1;
-            if (DAY_NIGHT_SCORE_STEP > 0)
-            {
-                isNight = ((score / DAY_NIGHT_SCORE_STEP) % 2) == 1;
-            }
         }
 
         if (CheckCollision())
         {
             gameOver = true;
+            gameOverMs = millis();
 
             if (score > highScore)
             {
@@ -139,18 +132,14 @@ namespace
         const int x = DINO_X;
         const int y = GROUND_Y - DINO_H - static_cast<int>(dinoHeight); // top of dino
 
-        const uint8_t fg = isNight ? 0 : 1;
-        const uint8_t bg = isNight ? 1 : 0;
-
         // Paiting dino from boxes
-        u8g2.setDrawColor(fg);
         u8g2.drawBox(x + 5, y, 7, 6);     // head
         u8g2.drawBox(x + 2, y + 5, 7, 6); // body
         u8g2.drawBox(x, y + 4, 2, 5);     // tail
 
-        u8g2.setDrawColor(bg);
-        u8g2.drawPixel(x + 7, y + 1);     // eye
-        u8g2.setDrawColor(fg);
+        u8g2.setDrawColor(0);             // black
+        u8g2.drawPixel(x + 7, y + 1);     // eye, black color
+        u8g2.setDrawColor(1);             // white again
 
         // Legs, animation using frames
         // in air both legs up
@@ -166,10 +155,9 @@ namespace
         const int x = static_cast<int>(cactusX);
         const int y = GROUND_Y - cactusH;
 
-        u8g2.setDrawColor(isNight ? 0 : 1);
         u8g2.drawBox(x + 1, y, cactusW - 2, cactusH); // trunk
-        u8g2.drawBox(x, y + 3,1, 4);                 // left arm
-        u8g2.drawBox(x + cactusW - 1, y + 2, 1, 4);   // right arm
+        u8g2.drawBox(x, y + 3,3, 4);                 // left arm
+        u8g2.drawBox(x + cactusW - 1, y + 2, 3, 4);   // right arm
     }
 }
 
@@ -181,7 +169,6 @@ void ResetLevel1()
     speed = START_SPEED;
     frameCount = 0;
     score = 0;
-    isNight = false;
     gameOver = false;
     lastFrameMs = millis();
     SpawnCactus();
@@ -191,17 +178,20 @@ ScreenState UpdateLevel1(const InputFrame& input, bool& needsRedraw)
 {
     if (gameOver)
     {
+        if (millis() - gameOverMs < RESTART_DELAY_MS) // too early
+        {
+            return ScreenState::TREXRUN;
+        }
+
         if (input.justPressed[1][0]) // Left = back to menu
         {
             StopSound();
-            SelectSound(0);
             needsRedraw = true;
             return ScreenState::MENU;
         }
         if (input.justPressed[0][1]) // Right/Confirm = play again
         {
             StopSound();
-            SelectSound(0);
             ResetLevel1();
             needsRedraw = true;
         }
@@ -229,25 +219,14 @@ void DrawLevel1(U8G2& u8g2, const InputFrame& input)
 {
     (void)input;
 
-    const uint8_t fg = isNight ? 0 : 1;
-    const uint8_t bg = isNight ? 1 : 0;
-
-    if (isNight)
-    {
-        u8g2.setDrawColor(1);
-        u8g2.drawBox(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT); // night background
-    }
-
-    u8g2.setDrawColor(fg);
     u8g2.drawHLine(0, GROUND_Y, SCREEN_WIDTH); // ground
     DrawCactus(u8g2);
     DrawDino(u8g2);
 
     // Score
-    u8g2.setDrawColor(fg);
     u8g2.setFont(u8g2_font_5x7_tr);
     char text[32];
-    snprintf(text, sizeof(text), "HI: %lu S: %lu",
+    snprintf(text, sizeof(text), "HI %lu  %lu",
              static_cast<unsigned long>(highScore),
              static_cast<unsigned long>(score));
     u8g2.drawStr(SCREEN_WIDTH - u8g2.getStrWidth(text), 8, text); // right side
@@ -278,12 +257,19 @@ void DrawLevel1(U8G2& u8g2, const InputFrame& input)
         const int boxX = (SCREEN_WIDTH - boxW) / 2;
         const int boxY = 20;
 
-        u8g2.setDrawColor(bg);
+        u8g2.setDrawColor(0);
         u8g2.drawRBox(boxX, boxY, boxW, boxH, 3); // clear background
-        u8g2.setDrawColor(fg);
+        u8g2.setDrawColor(1);
         u8g2.drawRFrame(boxX, boxY, boxW, boxH, 3);
         u8g2.drawStr(boxX + 7, boxY + 16, message);
     }
 
-    u8g2.setDrawColor(1);
+    // Night = inverted colors, it must be drawn last
+    const bool night = (score / DAY_NIGHT_POINTS) % 2 == 1;
+    if (night)
+    {
+        u8g2.setDrawColor(2); // XOR mode, flips every pixel under the box
+        u8g2.drawBox(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        u8g2.setDrawColor(1); // back to normal
+    }
 }

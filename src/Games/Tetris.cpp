@@ -17,6 +17,7 @@ namespace
     // Timing and input handicap
     constexpr unsigned long FALL_MS = 550;
     constexpr unsigned long INPUT_BUFFER_MS = 120; // small handicap for late input
+    constexpr unsigned long DRAW_MS = 30;          // screen refresh
 
     constexpr int PIECE_COUNT = 7;
     constexpr int ROTATION_COUNT = 4;
@@ -47,13 +48,16 @@ namespace
     int pieceX = 0;
     int pieceY = 0;
 
-    int bufferedAction = 0; // 0 = none, 1 = left, 2 = right, 3 = rotate
+    int bufferedAction = 0; // 0 = none, 1 = left, 2 = right, 3 = rotate right, 4 = rotate left
     unsigned long bufferedActionMs = 0;
 
     uint32_t score = 0;
     uint32_t highScore = 0; // not cleared on reset
     bool gameOver = false;
+    unsigned long gameOverMs = 0; // when the game ended
+    constexpr unsigned long RESTART_DELAY_MS = 500;
     unsigned long lastFallMs = 0;
+    unsigned long lastDrawMs = 0;
 
     Preferences prefs;
 
@@ -120,6 +124,7 @@ namespace
         if (!CanPlace(pieceType, rotation, pieceX, pieceY))
         {
             gameOver = true;
+            gameOverMs = millis();
             if (score > highScore)
             {
                 highScore = score;
@@ -184,7 +189,6 @@ namespace
             score = score + static_cast<uint32_t>(clearedLines * clearedLines * 10);
             TetrisLineSound(0);
         }
-        else
 
         SpawnPiece();
     }
@@ -218,9 +222,10 @@ namespace
                 TetrisMoveSound(0);
             }
         }
-        else if (bufferedAction == 3)
+        else if (bufferedAction == 3 || bufferedAction == 4)
         {
-            const int nextRot = (rotation + 1) % ROTATION_COUNT;
+            const int turn = (bufferedAction == 3) ? 1 : ROTATION_COUNT - 1; // right or left
+            const int nextRot = (rotation + turn) % ROTATION_COUNT;
             if (CanPlace(pieceType, nextRot, pieceX, pieceY))
             {
                 rotation = nextRot;
@@ -277,6 +282,11 @@ ScreenState UpdateTetris(const InputFrame& input, bool& needsRedraw)
 {
     if (gameOver)
     {
+        if (millis() - gameOverMs < RESTART_DELAY_MS) // too early
+        {
+            return ScreenState::TETRIS;
+        }
+
         if (input.justPressed[1][0]) // Left = back to menu
         {
             StopSound();
@@ -339,7 +349,7 @@ ScreenState UpdateTetris(const InputFrame& input, bool& needsRedraw)
             bufferedActionMs = now;
         }
     }
-    else if (input.justPressed[1][1]) // Up = rotate left
+    else if (input.justPressed[1][1]) // Down = rotate left
     {
         int nextRot = rotation - 1; // so we wont go to -1
         if (nextRot < 0) nextRot = 3;
@@ -361,6 +371,12 @@ ScreenState UpdateTetris(const InputFrame& input, bool& needsRedraw)
     {
         lastFallMs = now;
         StepGame(now);
+        needsRedraw = true;
+    }
+
+    if (now - lastDrawMs >= DRAW_MS) // redraw often
+    {
+        lastDrawMs = now;
         needsRedraw = true;
     }
 
@@ -392,6 +408,14 @@ void DrawTetris(U8G2& u8g2, const InputFrame& input)
     // Active piece
     if (!gameOver)
     {
+        int fallPx = 0; // extra pixels on the way down
+        if (CanPlace(pieceType, rotation, pieceX, pieceY + 1))
+        {
+            unsigned long elapsed = millis() - lastFallMs;
+            if (elapsed >= FALL_MS) elapsed = FALL_MS - 1;
+            fallPx = static_cast<int>(CELL_SIZE * elapsed / FALL_MS);
+        }
+
         for (int y = 0; y < 4; y = y + 1)
         {
             for (int x = 0; x < 4; x = x + 1)
@@ -404,7 +428,7 @@ void DrawTetris(U8G2& u8g2, const InputFrame& input)
                     if (by >= 0 && by < BOARD_ROWS && bx >= 0 && bx < BOARD_COLS)
                     {
                         const int px = BOARD_LEFT + bx * CELL_SIZE;
-                        const int py = PLAY_TOP + by * CELL_SIZE;
+                        const int py = PLAY_TOP + by * CELL_SIZE + fallPx;
                         u8g2.drawBox(px, py, CELL_SIZE, CELL_SIZE);
                     }
                 }

@@ -3,12 +3,8 @@
 
 #include <Arduino.h>
 
-// Non-blocking sound system for a passive buzzer.
+
 // Call InitializeSounds() once in setup() and UpdateSounds() on every loop().
-//
-// Every sound function takes an optional durationMs:
-//   0 (default) = play with natural length,
-//   > 0         = stretch / squeeze the whole melody to last exactly that long.
 
 void InitializeSounds();
 void UpdateSounds();
@@ -40,5 +36,8 @@ void TetrisMoveSound(unsigned long durationMs = 0);
 void TetrisRotateSound(unsigned long durationMs = 0);
 void TetrisDropSound(unsigned long durationMs = 0);
 void TetrisLineSound(unsigned long durationMs = 0);
+
+void AlienEatSound(unsigned long durationMs = 0);    // Alien Maze dot
+void AlienPowerSound(unsigned long durationMs = 0);  // robot moves with power
 
 void GameOverSound(unsigned long durationMs = 0);  // T-Rex crash

@@ -13,6 +13,7 @@ enum class ScreenState
     POKER,
     SNAKE,
     TETRIS,
+    ALIENMAZE,
 };
 
 struct InputFrame
